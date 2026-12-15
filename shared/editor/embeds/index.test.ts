@@ -70,4 +70,25 @@ describe("embed regexes", () => {
       match("plant-uml", "https://evil.example/editor.plantuml.com/uml/abc")
     ).toBe(false);
   });
+
+  it("should match self-hosted Diagrams.net URLs from instanceUrl", () => {
+      const embed = embeds.find((e) => e.id === "diagrams");
+      if (!embed) {
+        throw new Error("Embed diagrams not found");
+      }
+      embed.instanceUrl = "https://drawio.example.com/";
+      try {
+        expect(
+          embed.matcher("https://drawio.example.com/?lightbox=1#Rabc")
+        ).toBeTruthy();
+        expect(
+          embed.matcher("https://viewer.diagrams.net/?title=abc")
+        ).toBeTruthy();
+        expect(
+          embed.matcher("https://evil.example/?u=https://drawio.example.com/")
+        ).toBe(false);
+      } finally {
+        embed.instanceUrl = undefined;
+      }
+    });
 });
